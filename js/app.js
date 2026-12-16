@@ -20,9 +20,30 @@ var WeatherApp = (function () {
   function init() {
     WeatherUI.init();
     bindEvents();
+    restoreState();
+  }
+
+  function restoreState() {
+    var saved = WeatherStorage.loadState();
+
+    if (saved && saved.locations.length) {
+      locations = saved.locations;
+      activeId = saved.activeId;
+      renderLocations();
+      loadForecast(false);
+      return;
+    }
+
     renderLocations();
     WeatherUI.showEmpty();
     openCityDialog('Выберите город, чтобы увидеть прогноз погоды.');
+  }
+
+  function persist() {
+    WeatherStorage.saveState({
+      locations: locations,
+      activeId: activeId
+    });
   }
 
   function renderLocations() {
@@ -141,6 +162,7 @@ var WeatherApp = (function () {
     }
 
     activeId = id;
+    persist();
     renderLocations();
     loadForecast(false);
   }
@@ -165,6 +187,7 @@ var WeatherApp = (function () {
       activeId = locations.length ? locations[0].id : null;
     }
 
+    persist();
     renderLocations();
 
     if (!wasActive) {
@@ -423,6 +446,7 @@ var WeatherApp = (function () {
     activeId = locationId;
 
     selectedCity = null;
+    persist();
     renderLocations();
     WeatherUI.closeCityDialog();
     loadForecast(false);
