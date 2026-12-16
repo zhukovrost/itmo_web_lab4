@@ -281,6 +281,12 @@ a {
   flex: none;
 }
 
+.location__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .location__remove {
   display: inline-flex;
   align-items: center;

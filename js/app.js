@@ -4,10 +4,12 @@ var WeatherApp = (function () {
   var SEARCH_DELAY = 350;
   var MIN_QUERY_LENGTH = 2;
   var MAX_LOCATIONS = 3;
+  var GEOLOCATION_TIMEOUT = 10000;
 
   var requestController = null;
   var locations = [];
   var activeId = null;
+  var geoRequestActive = false;
 
   var searchController = null;
   var searchTimer = null;
@@ -35,8 +37,98 @@ var WeatherApp = (function () {
     }
 
     renderLocations();
+    startFirstRun();
+  }
+
+  /* Геолокация */
+
+  function startFirstRun() {
+    if (!window.isSecureContext) {
+      showManualFallback('Геолокация доступна только по HTTPS или на localhost. Выберите город вручную.');
+      return;
+    }
+
+    if (!('geolocation' in navigator)) {
+      showManualFallback('Браузер не поддерживает геолокацию. Выберите город вручную.');
+      return;
+    }
+
+    WeatherUI.showLocating();
+    WeatherUI.setRefreshLoading(true);
+    geoRequestActive = true;
+
+    try {
+      navigator.geolocation.getCurrentPosition(onGeolocationSuccess, onGeolocationError, {
+        enableHighAccuracy: false,
+        timeout: GEOLOCATION_TIMEOUT,
+        maximumAge: 0
+      });
+    } catch (error) {
+      geoRequestActive = false;
+      WeatherUI.setRefreshLoading(false);
+      showManualFallback('Не удалось запросить геолокацию. Выберите город вручную.');
+    }
+  }
+
+  function onGeolocationSuccess(position) {
+    if (!geoRequestActive) {
+      return;
+    }
+    geoRequestActive = false;
+    WeatherUI.setRefreshLoading(false);
+
+    var coords = position && position.coords;
+    if (!coords || !isValidCoordinates(coords.latitude, coords.longitude)) {
+      showManualFallback('Не удалось определить координаты. Выберите город вручную.');
+      return;
+    }
+
+    if (!getLocationById('geo')) {
+      locations.unshift({
+        id: 'geo',
+        kind: 'geo',
+        name: 'Текущее местоположение',
+        country: '',
+        admin1: '',
+        latitude: coords.latitude,
+        longitude: coords.longitude
+      });
+    }
+
+    activeId = 'geo';
+    persist();
+    renderLocations();
+    loadForecast(false);
+  }
+
+  function onGeolocationError(error) {
+    if (!geoRequestActive) {
+      return;
+    }
+    geoRequestActive = false;
+    WeatherUI.setRefreshLoading(false);
+
+    if (error && error.code === 1) {
+      WeatherUI.showEmpty();
+      openCityDialog('Без доступа к геопозиции выберите город вручную.');
+      return;
+    }
+
+    WeatherUI.showError(
+      'Не удалось определить местоположение. Разрешите геолокацию и нажмите «Повторить» или добавьте город вручную.'
+    );
+  }
+
+  function showManualFallback(message) {
     WeatherUI.showEmpty();
-    openCityDialog('Выберите город, чтобы увидеть прогноз погоды.');
+    openCityDialog(message);
+  }
+
+  function isValidCoordinates(latitude, longitude) {
+    return typeof latitude === 'number' && isFinite(latitude)
+      && latitude >= -90 && latitude <= 90
+      && typeof longitude === 'number' && isFinite(longitude)
+      && longitude >= -180 && longitude <= 180;
   }
 
   function persist() {
@@ -114,6 +206,8 @@ var WeatherApp = (function () {
   }
 
   function openCityDialog(hint) {
+    geoRequestActive = false;
+    WeatherUI.setRefreshLoading(false);
     resetSearch();
     selectedCity = null;
     isSubmitting = false;
@@ -132,7 +226,7 @@ var WeatherApp = (function () {
     if (getActiveLocation()) {
       loadForecast(false);
     } else {
-      openCityDialog('Выберите город, чтобы увидеть прогноз погоды.');
+      startFirstRun();
     }
   }
 
@@ -423,6 +517,8 @@ var WeatherApp = (function () {
 
   function addCity(city) {
     var locationId = 'city:' + city.id;
+
+    geoRequestActive = false;
 
     if (getLocationById(locationId)) {
       WeatherUI.setCityError('Этот город уже добавлен.');

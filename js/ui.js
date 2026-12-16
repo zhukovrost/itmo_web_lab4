@@ -2,11 +2,12 @@ var WeatherUI = (function () {
   'use strict';
 
   var els = {};
-  var PANELS = ['content', 'loading', 'error', 'empty'];
+  var PANELS = ['content', 'locating', 'loading', 'error', 'empty'];
 
   function init() {
     els.main = document.getElementById('main');
     els.content = document.getElementById('forecast-content');
+    els.locating = document.getElementById('locating-state');
     els.loading = document.getElementById('loading-state');
     els.error = document.getElementById('error-state');
     els.empty = document.getElementById('empty-state');
@@ -46,8 +47,13 @@ var WeatherUI = (function () {
     });
 
     if (els.main) {
-      els.main.setAttribute('aria-busy', name === 'loading' ? 'true' : 'false');
+      var busy = name === 'loading' || name === 'locating';
+      els.main.setAttribute('aria-busy', busy ? 'true' : 'false');
     }
+  }
+
+  function showLocating() {
+    showPanel('locating');
   }
 
   function showLoading() {
@@ -172,6 +178,16 @@ var WeatherUI = (function () {
       if (isActive) {
         select.setAttribute('aria-current', 'true');
       }
+      if (location.kind === 'geo') {
+        var pin = document.createElement('span');
+        pin.className = 'location__icon';
+        pin.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+          + '<path d="M12 21s-6-5.1-6-10a6 6 0 0 1 12 0c0 4.9-6 10-6 10Z" fill="none"'
+          + ' stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>'
+          + '<circle cx="12" cy="11" r="2.2" fill="currentColor"></circle></svg>';
+        select.appendChild(pin);
+      }
+
       select.appendChild(makeText('span', 'location__label', location.name));
       wrapper.appendChild(select);
 
@@ -489,6 +505,7 @@ var WeatherUI = (function () {
 
   return {
     init: init,
+    showLocating: showLocating,
     showLoading: showLoading,
     showEmpty: showEmpty,
     showError: showError,
