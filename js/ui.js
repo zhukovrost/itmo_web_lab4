@@ -24,6 +24,9 @@ var WeatherUI = (function () {
     els.currentPrecipitation = document.getElementById('current-precipitation');
     els.daysList = document.getElementById('days-list');
 
+    els.locationsNav = document.getElementById('locations');
+    els.locationsList = document.getElementById('locations-list');
+
     els.cityDialog = document.getElementById('city-dialog');
     els.cityForm = document.getElementById('city-form');
     els.cityInput = document.getElementById('city-input');
@@ -75,7 +78,7 @@ var WeatherUI = (function () {
     var days = forecast.days.slice(0, 7);
     var today = days.length ? days[0] : null;
 
-    els.currentTitle.textContent = location.name;
+    els.currentTitle.textContent = formatLocationTitle(location);
     els.currentUpdated.textContent = 'Обновлено в ' + formatTime(new Date(), forecast.timezone);
     els.currentIcon.innerHTML = WeatherIcons.get(current.weatherCode, current.isDay);
     els.currentTemperature.textContent = formatTemperature(current.temperature);
@@ -141,6 +144,61 @@ var WeatherUI = (function () {
 
     els.daysList.textContent = '';
     els.daysList.appendChild(fragment);
+  }
+
+  /* Локации */
+
+  function renderLocations(locations, activeId) {
+    if (!els.locationsList || !els.locationsNav) {
+      return;
+    }
+
+    els.locationsList.textContent = '';
+
+    locations.forEach(function (location) {
+      var isActive = location.id === activeId;
+
+      var item = document.createElement('li');
+      item.className = 'locations__item';
+
+      var wrapper = document.createElement('div');
+      wrapper.className = isActive ? 'location location--active' : 'location';
+
+      var select = document.createElement('button');
+      select.type = 'button';
+      select.className = 'location__select';
+      select.setAttribute('data-location-id', location.id);
+      select.setAttribute('aria-label', 'Показать прогноз: ' + location.name);
+      if (isActive) {
+        select.setAttribute('aria-current', 'true');
+      }
+      select.appendChild(makeText('span', 'location__label', location.name));
+      wrapper.appendChild(select);
+
+      if (location.kind !== 'geo') {
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'location__remove';
+        remove.setAttribute('data-remove-id', location.id);
+        remove.setAttribute('aria-label', 'Удалить город ' + location.name);
+        remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+          + '<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor"'
+          + ' stroke-width="2" stroke-linecap="round"></path></svg>';
+        wrapper.appendChild(remove);
+      }
+
+      item.appendChild(wrapper);
+      els.locationsList.appendChild(item);
+    });
+
+    els.locationsNav.hidden = locations.length === 0;
+  }
+
+  function formatLocationTitle(location) {
+    if (location.kind === 'city' && location.country) {
+      return location.name + ', ' + location.country;
+    }
+    return location.name;
   }
 
   function describeError(error) {
@@ -436,6 +494,7 @@ var WeatherUI = (function () {
     showError: showError,
     setRefreshLoading: setRefreshLoading,
     renderForecast: renderForecast,
+    renderLocations: renderLocations,
     describeError: describeError,
     openCityDialog: openCityDialog,
     closeCityDialog: closeCityDialog,

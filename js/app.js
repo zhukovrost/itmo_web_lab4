@@ -3,9 +3,11 @@ var WeatherApp = (function () {
 
   var SEARCH_DELAY = 350;
   var MIN_QUERY_LENGTH = 2;
+  var MAX_LOCATIONS = 3;
 
   var requestController = null;
-  var currentLocation = null;
+  var locations = [];
+  var activeId = null;
 
   var searchController = null;
   var searchTimer = null;
@@ -18,8 +20,26 @@ var WeatherApp = (function () {
   function init() {
     WeatherUI.init();
     bindEvents();
+    renderLocations();
     WeatherUI.showEmpty();
     openCityDialog('Выберите город, чтобы увидеть прогноз погоды.');
+  }
+
+  function renderLocations() {
+    WeatherUI.renderLocations(locations, activeId);
+  }
+
+  function getActiveLocation() {
+    return getLocationById(activeId);
+  }
+
+  function getLocationById(id) {
+    for (var i = 0; i < locations.length; i += 1) {
+      if (locations[i].id === id) {
+        return locations[i];
+      }
+    }
+    return null;
   }
 
   function bindEvents() {
@@ -57,6 +77,11 @@ var WeatherApp = (function () {
       dialog.addEventListener('close', onDialogClose);
     }
 
+    var locationsList = document.getElementById('locations-list');
+    if (locationsList) {
+      locationsList.addEventListener('click', onLocationsClick);
+    }
+
     document.addEventListener('click', onDocumentClick);
   }
 
@@ -75,7 +100,7 @@ var WeatherApp = (function () {
   }
 
   function refresh() {
-    if (currentLocation) {
+    if (getActiveLocation()) {
       loadForecast(true);
     } else {
       openCityDialog('Выберите город, чтобы увидеть прогноз погоды.');
@@ -83,9 +108,73 @@ var WeatherApp = (function () {
   }
 
   function retry() {
-    if (currentLocation) {
+    if (getActiveLocation()) {
       loadForecast(false);
     } else {
+      openCityDialog('Выберите город, чтобы увидеть прогноз погоды.');
+    }
+  }
+
+  /* Локации */
+
+  function onLocationsClick(event) {
+    var target = event.target;
+    if (!target || typeof target.closest !== 'function') {
+      return;
+    }
+
+    var removeButton = target.closest('.location__remove');
+    if (removeButton) {
+      removeLocation(removeButton.getAttribute('data-remove-id'));
+      return;
+    }
+
+    var selectButton = target.closest('.location__select');
+    if (selectButton) {
+      setActiveLocation(selectButton.getAttribute('data-location-id'));
+    }
+  }
+
+  function setActiveLocation(id) {
+    if (id === activeId || !getLocationById(id)) {
+      return;
+    }
+
+    activeId = id;
+    renderLocations();
+    loadForecast(false);
+  }
+
+  function removeLocation(id) {
+    var index = -1;
+    for (var i = 0; i < locations.length; i += 1) {
+      if (locations[i].id === id) {
+        index = i;
+        break;
+      }
+    }
+
+    if (index === -1) {
+      return;
+    }
+
+    var wasActive = locations[index].id === activeId;
+    locations.splice(index, 1);
+
+    if (wasActive) {
+      activeId = locations.length ? locations[0].id : null;
+    }
+
+    renderLocations();
+
+    if (!wasActive) {
+      return;
+    }
+
+    if (getActiveLocation()) {
+      loadForecast(false);
+    } else {
+      WeatherUI.showEmpty();
       openCityDialog('Выберите город, чтобы увидеть прогноз погоды.');
     }
   }
@@ -312,21 +401,29 @@ var WeatherApp = (function () {
   function addCity(city) {
     var locationId = 'city:' + city.id;
 
-    if (currentLocation && currentLocation.id === locationId) {
+    if (getLocationById(locationId)) {
       WeatherUI.setCityError('Этот город уже добавлен.');
       return;
     }
 
-    currentLocation = {
+    if (locations.length >= MAX_LOCATIONS) {
+      WeatherUI.setCityError('Можно добавить не больше ' + MAX_LOCATIONS + ' локаций.');
+      return;
+    }
+
+    locations.push({
       id: locationId,
+      kind: 'city',
       name: city.name,
       country: city.country,
       admin1: city.admin1,
       latitude: city.latitude,
       longitude: city.longitude
-    };
+    });
+    activeId = locationId;
 
     selectedCity = null;
+    renderLocations();
     WeatherUI.closeCityDialog();
     loadForecast(false);
   }
@@ -341,7 +438,8 @@ var WeatherApp = (function () {
   /* Прогноз */
 
   function loadForecast(noCache) {
-    if (!currentLocation) {
+    var location = getActiveLocation();
+    if (!location) {
       return;
     }
 
@@ -355,15 +453,15 @@ var WeatherApp = (function () {
     WeatherUI.showLoading();
     WeatherUI.setRefreshLoading(true);
 
-    WeatherAPI.getForecast(currentLocation, {
+    WeatherAPI.getForecast(location, {
       signal: controller.signal,
       noCache: noCache
     })
       .then(function (forecast) {
-        if (requestController !== controller) {
+        if (requestController !== controller || activeId !== location.id) {
           return;
         }
-        WeatherUI.renderForecast(currentLocation, forecast);
+        WeatherUI.renderForecast(location, forecast);
       })
       .catch(function (error) {
         if (requestController !== controller || (error && error.type === 'aborted')) {
