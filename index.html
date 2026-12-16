@@ -33,43 +33,8 @@
       </div>
     </header>
 
-    <nav class="locations" aria-label="Сохранённые локации">
+    <nav class="locations" aria-label="Сохранённые локации" hidden>
       <ul class="locations__list" id="locations-list">
-        <li class="locations__item">
-          <div class="location location--active">
-            <button class="location__select" type="button" aria-current="true" data-location-id="geo">
-              <svg class="location__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 21s-6-5.1-6-10a6 6 0 0 1 12 0c0 4.9-6 10-6 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
-                <circle cx="12" cy="11" r="2.2" fill="currentColor"></circle>
-              </svg>
-              <span class="location__label">Текущее местоположение</span>
-            </button>
-          </div>
-        </li>
-        <li class="locations__item">
-          <div class="location">
-            <button class="location__select" type="button" data-location-id="city:524901">
-              <span class="location__label">Москва</span>
-            </button>
-            <button class="location__remove" type="button" aria-label="Удалить город Москва">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-              </svg>
-            </button>
-          </div>
-        </li>
-        <li class="locations__item">
-          <div class="location">
-            <button class="location__select" type="button" data-location-id="city:498817">
-              <span class="location__label">Санкт-Петербург</span>
-            </button>
-            <button class="location__remove" type="button" aria-label="Удалить город Санкт-Петербург">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-              </svg>
-            </button>
-          </div>
-        </li>
       </ul>
 
       <button class="locations__add" id="locations-add-button" type="button">
@@ -80,162 +45,58 @@
       </button>
     </nav>
 
-    <main class="main" id="main" aria-live="polite" aria-busy="false">
-      <section class="current" aria-labelledby="current-title">
-        <div class="current__heading">
-          <div class="current__titles">
-            <h2 class="current__title" id="current-title">Текущее местоположение</h2>
-            <p class="current__updated" id="current-updated">Обновлено в 22:00</p>
+    <main class="main" id="main" aria-busy="false">
+      <div class="forecast" id="forecast-content" hidden>
+        <section class="current" aria-labelledby="current-title">
+          <div class="current__heading">
+            <div class="current__titles">
+              <h2 class="current__title" id="current-title">Погода</h2>
+              <p class="current__updated" id="current-updated"></p>
+            </div>
+
+            <span class="current__icon weather-icon" id="current-icon" aria-hidden="true"></span>
           </div>
 
-          <span class="current__icon weather-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" focusable="false">
-              <path d="M19 38a11 11 0 0 1 1.2-21.93A15 15 0 0 1 48.6 19.6 9.5 9.5 0 0 1 47 38H19Z" fill="#c9d7ee"></path>
-              <g stroke="#7fa6e8" stroke-width="3" stroke-linecap="round">
-                <path d="M24 47v8M32 47v8M40 47v8"></path>
-              </g>
-            </svg>
-          </span>
-        </div>
-
-        <div class="current__values">
-          <p class="current__temperature">
-            <span id="current-temperature">−7</span><span class="current__degree">°</span>
-          </p>
-          <div class="current__summary">
-            <p class="current__description" id="current-description">Снегопад</p>
-            <p class="current__feels" id="current-feels">Ощущается как −11°</p>
+          <div class="current__values">
+            <p class="current__temperature">
+              <span id="current-temperature">—</span><span class="current__degree">°</span>
+            </p>
+            <div class="current__summary">
+              <p class="current__description" id="current-description">—</p>
+              <p class="current__feels" id="current-feels">—</p>
+            </div>
           </div>
-        </div>
 
-        <dl class="current__details">
-          <div class="current__detail">
-            <dt class="current__detail-label">Влажность</dt>
-            <dd class="current__detail-value" id="current-humidity">88 %</dd>
-          </div>
-          <div class="current__detail">
-            <dt class="current__detail-label">Ветер</dt>
-            <dd class="current__detail-value" id="current-wind">4 км/ч</dd>
-          </div>
-          <div class="current__detail">
-            <dt class="current__detail-label">Осадки</dt>
-            <dd class="current__detail-value" id="current-precipitation">98 %</dd>
-          </div>
-        </dl>
-      </section>
+          <dl class="current__details">
+            <div class="current__detail">
+              <dt class="current__detail-label">Влажность</dt>
+              <dd class="current__detail-value" id="current-humidity">—</dd>
+            </div>
+            <div class="current__detail">
+              <dt class="current__detail-label">Ветер</dt>
+              <dd class="current__detail-value" id="current-wind">—</dd>
+            </div>
+            <div class="current__detail">
+              <dt class="current__detail-label">Осадки</dt>
+              <dd class="current__detail-value" id="current-precipitation">—</dd>
+            </div>
+          </dl>
+        </section>
 
-      <section class="days" aria-labelledby="days-title">
-        <h2 class="visually-hidden" id="days-title">Прогноз на 7 дней</h2>
-        <ul class="days__list" id="days-list">
-          <li class="day-card day-card--today">
-            <p class="day-card__name">Сегодня</p>
-            <p class="day-card__date">15 дек.</p>
-            <span class="day-card__icon weather-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <path d="M19 38a11 11 0 0 1 1.2-21.93A15 15 0 0 1 48.6 19.6 9.5 9.5 0 0 1 47 38H19Z" fill="#c9d7ee"></path>
-                <g stroke="#7fa6e8" stroke-width="3" stroke-linecap="round">
-                  <path d="M24 47v8M32 47v8M40 47v8"></path>
-                </g>
-              </svg>
-            </span>
-            <p class="day-card__desc">Снегопад</p>
-            <p class="day-card__temps"><span class="day-card__max">−4°</span><span class="day-card__min">−8°</span></p>
-            <p class="day-card__precip">Осадки 98 %</p>
-          </li>
-          <li class="day-card">
-            <p class="day-card__name">Завтра</p>
-            <p class="day-card__date">16 дек.</p>
-            <span class="day-card__icon weather-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <path d="M19 44a11 11 0 0 1 1.2-21.93A15 15 0 0 1 48.6 25.6 9.5 9.5 0 0 1 47 44H19Z" fill="#c9d7ee"></path>
-              </svg>
-            </span>
-            <p class="day-card__desc">Пасмурно</p>
-            <p class="day-card__temps"><span class="day-card__max">−7°</span><span class="day-card__min">−10°</span></p>
-            <p class="day-card__precip">Осадки 0 %</p>
-          </li>
-          <li class="day-card">
-            <p class="day-card__name">Чт</p>
-            <p class="day-card__date">17 дек.</p>
-            <span class="day-card__icon weather-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <path d="M19 38a11 11 0 0 1 1.2-21.93A15 15 0 0 1 48.6 19.6 9.5 9.5 0 0 1 47 38H19Z" fill="#c9d7ee"></path>
-                <g stroke="#7fa6e8" stroke-width="3" stroke-linecap="round">
-                  <path d="M24 47v8M32 47v8M40 47v8"></path>
-                </g>
-              </svg>
-            </span>
-            <p class="day-card__desc">Снежные зёрна</p>
-            <p class="day-card__temps"><span class="day-card__max">1°</span><span class="day-card__min">−9°</span></p>
-            <p class="day-card__precip">Осадки 60 %</p>
-          </li>
-          <li class="day-card">
-            <p class="day-card__name">Пт</p>
-            <p class="day-card__date">18 дек.</p>
-            <span class="day-card__icon weather-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <path d="M19 38a11 11 0 0 1 1.2-21.93A15 15 0 0 1 48.6 19.6 9.5 9.5 0 0 1 47 38H19Z" fill="#c9d7ee"></path>
-                <g stroke="#7fa6e8" stroke-width="3" stroke-linecap="round">
-                  <path d="M24 46l-2 8M33 46l-2 8M42 46l-2 8"></path>
-                </g>
-              </svg>
-            </span>
-            <p class="day-card__desc">Снегопад</p>
-            <p class="day-card__temps"><span class="day-card__max">1°</span><span class="day-card__min">0°</span></p>
-            <p class="day-card__precip">Осадки 40 %</p>
-          </li>
-          <li class="day-card">
-            <p class="day-card__name">Сб</p>
-            <p class="day-card__date">19 дек.</p>
-            <span class="day-card__icon weather-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <circle cx="32" cy="30" r="10" fill="#ffc94d"></circle>
-                <g stroke="#ffc94d" stroke-width="3" stroke-linecap="round">
-                  <path d="M32 10v6M32 44v6M12 30h6M46 30h6M18 16l4.2 4.2M41.8 39.8 46 44M46 16l-4.2 4.2M22.2 39.8 18 44"></path>
-                </g>
-              </svg>
-            </span>
-            <p class="day-card__desc">Ясно</p>
-            <p class="day-card__temps"><span class="day-card__max">0°</span><span class="day-card__min">−1°</span></p>
-            <p class="day-card__precip">Осадки 39 %</p>
-          </li>
-          <li class="day-card">
-            <p class="day-card__name">Вс</p>
-            <p class="day-card__date">20 дек.</p>
-            <span class="day-card__icon weather-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <path d="M19 38a11 11 0 0 1 1.2-21.93A15 15 0 0 1 48.6 19.6 9.5 9.5 0 0 1 47 38H19Z" fill="#c9d7ee"></path>
-                <g stroke="#7fa6e8" stroke-width="3" stroke-linecap="round">
-                  <path d="M24 47v8M32 47v8M40 47v8"></path>
-                </g>
-              </svg>
-            </span>
-            <p class="day-card__desc">Снегопад</p>
-            <p class="day-card__temps"><span class="day-card__max">−1°</span><span class="day-card__min">−4°</span></p>
-            <p class="day-card__precip">Осадки 53 %</p>
-          </li>
-          <li class="day-card">
-            <p class="day-card__name">Пн</p>
-            <p class="day-card__date">21 дек.</p>
-            <span class="day-card__icon weather-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <path d="M19 44a11 11 0 0 1 1.2-21.93A15 15 0 0 1 48.6 25.6 9.5 9.5 0 0 1 47 44H19Z" fill="#c9d7ee"></path>
-              </svg>
-            </span>
-            <p class="day-card__desc">Пасмурно</p>
-            <p class="day-card__temps"><span class="day-card__max">−1°</span><span class="day-card__min">−4°</span></p>
-            <p class="day-card__precip">Осадки 31 %</p>
-          </li>
-        </ul>
-      </section>
-
-      <div class="state" id="locating-state" hidden>
-        <span class="state__spinner" aria-hidden="true"></span>
-        <p class="state__title">Определяем ваше местоположение…</p>
-        <p class="state__text">Разрешите доступ к геопозиции в появившемся окне браузера.</p>
+        <section class="days" aria-labelledby="days-title">
+          <h2 class="visually-hidden" id="days-title">Прогноз на 7 дней</h2>
+          <ul class="days__list" id="days-list">
+          </ul>
+        </section>
       </div>
 
-      <div class="state" id="error-state" hidden>
+      <div class="state" id="loading-state" role="status" aria-live="polite" hidden>
+        <span class="state__spinner" aria-hidden="true"></span>
+        <p class="state__title">Загружаем прогноз…</p>
+        <p class="state__text">Обычно это занимает пару секунд.</p>
+      </div>
+
+      <div class="state" id="error-state" role="alert" hidden>
         <p class="state__title">Не удалось загрузить прогноз</p>
         <p class="state__text" id="error-message">Проверьте подключение к интернету и попробуйте ещё раз.</p>
         <div class="state__actions">
@@ -305,5 +166,10 @@
       </div>
     </form>
   </dialog>
+
+  <script defer src="js/api.js"></script>
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

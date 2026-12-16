@@ -165,6 +165,10 @@ a {
   transform: none;
 }
 
+.btn.is-loading .btn__icon {
+  animation: spin 0.9s linear infinite;
+}
+
 .btn--primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -347,6 +351,12 @@ a {
   gap: 24px;
 }
 
+.forecast {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .current {
   display: grid;
   gap: 22px 24px;
@@ -524,10 +534,12 @@ a {
   font-size: 12px;
 }
 
-.weather-icon svg {
+.weather-icon svg,
+.weather-icon img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 /* Состояния */
@@ -606,6 +618,7 @@ a {
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 24px 64px rgba(23, 32, 51, 0.24);
+  overflow: visible;
 }
 
 .modal::backdrop {
@@ -708,7 +721,7 @@ a {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  max-height: 264px;
+  max-height: min(264px, 40vh);
   padding: 6px;
   overflow-y: auto;
   background: var(--surface);
