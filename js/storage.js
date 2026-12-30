@@ -26,6 +26,7 @@ var WeatherStorage = (function () {
       availableStorage = window.localStorage;
     } catch (error) {
       availableStorage = null;
+      console.warn('localStorage недоступен, состояние не будет сохраняться:', error);
     }
 
     return availableStorage;
@@ -39,6 +40,7 @@ var WeatherStorage = (function () {
     try {
       return storage.getItem(key);
     } catch (error) {
+      console.warn('Не удалось прочитать состояние из localStorage:', error);
       return null;
     }
   }
@@ -46,12 +48,14 @@ var WeatherStorage = (function () {
   function safeSet(key, value) {
     var storage = getStorage();
     if (!storage) {
-      return;
+      return false;
     }
     try {
       storage.setItem(key, value);
+      return true;
     } catch (error) {
-      // Приватный режим или переполнение — приложение работает без сохранения.
+      console.warn('Не удалось сохранить состояние в localStorage:', error);
+      return false;
     }
   }
 
@@ -63,7 +67,7 @@ var WeatherStorage = (function () {
     try {
       storage.removeItem(key);
     } catch (error) {
-      // ignore
+      console.warn('Не удалось удалить ключ из localStorage:', error);
     }
   }
 
@@ -105,20 +109,20 @@ var WeatherStorage = (function () {
 
   function saveState(state) {
     if (!state || !Array.isArray(state.locations)) {
-      return;
+      return true;
     }
 
     var locations = normalizeLocations(state.locations);
     if (!locations.length) {
       safeRemove(STATE_KEY);
-      return;
+      return true;
     }
 
     var activeId = findLocation(locations, state.activeId)
       ? state.activeId
       : locations[0].id;
 
-    safeSet(STATE_KEY, JSON.stringify({
+    return safeSet(STATE_KEY, JSON.stringify({
       version: VERSION,
       locations: locations,
       activeId: activeId,

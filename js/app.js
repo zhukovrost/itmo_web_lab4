@@ -132,10 +132,16 @@ var WeatherApp = (function () {
   }
 
   function persist() {
-    WeatherStorage.saveState({
+    var saved = WeatherStorage.saveState({
       locations: locations,
       activeId: activeId
     });
+
+    if (saved === false) {
+      WeatherUI.showNotification(
+        'Не удалось сохранить локации. Изменения пропадут после перезагрузки страницы.'
+      );
+    }
   }
 
   function renderLocations() {

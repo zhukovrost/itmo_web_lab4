@@ -2,6 +2,8 @@ var WeatherUI = (function () {
   'use strict';
 
   var els = {};
+  var toastTimer = null;
+  var TOAST_DURATION = 4000;
   var PANELS = ['content', 'locating', 'loading', 'error', 'empty'];
 
   function init() {
@@ -35,6 +37,7 @@ var WeatherUI = (function () {
     els.citySuggestions = document.getElementById('city-suggestions');
     els.citySpinner = document.getElementById('city-spinner');
     els.cityHint = document.getElementById('city-dialog-hint');
+    els.toast = document.getElementById('toast');
   }
 
   /* Состояния экрана */
@@ -416,6 +419,26 @@ var WeatherUI = (function () {
     return els.citySuggestions;
   }
 
+  /* Уведомление */
+
+  function showNotification(message) {
+    if (!els.toast) {
+      return;
+    }
+
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+    }
+
+    els.toast.textContent = message;
+    els.toast.classList.add('toast--visible');
+
+    toastTimer = setTimeout(function () {
+      toastTimer = null;
+      els.toast.classList.remove('toast--visible');
+    }, TOAST_DURATION);
+  }
+
   /* Утилиты */
 
   function makeText(tag, className, text) {
@@ -527,6 +550,7 @@ var WeatherUI = (function () {
     isSuggestionsOpen: isSuggestionsOpen,
     setActiveSuggestion: setActiveSuggestion,
     formatCityLabel: formatCityLabel,
+    showNotification: showNotification,
     getCityInput: getCityInput,
     getCitySuggestions: getCitySuggestions
   };
